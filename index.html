@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111318">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FORGE">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>FORGE 2.0 — Training Log</title>
+<style>
+:root{--bg:#0d0f13;--panel:#171a21;--panel2:#20242d;--line:#2b303b;--text:#f4f5f7;--muted:#9ba3b2;--lime:#c6f36b;--red:#ff7474;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+header{padding:calc(18px + env(safe-area-inset-top)) 20px 16px;background:linear-gradient(145deg,#1a2022,#101216);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-weight:900;letter-spacing:3px;font-size:25px}.brand span{color:var(--lime)}.sub{font-size:11px;color:var(--muted);letter-spacing:1.7px;margin-top:4px}
+main{max-width:720px;margin:auto;padding:18px 16px}.page{display:none}.page.active{display:block}
+h2{font-size:22px;margin:8px 0 15px}h3{font-size:15px;margin:0 0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}.muted{color:var(--muted)}.tiny{font-size:12px}.big{font-size:30px;font-weight:800;letter-spacing:-1px}.lime{color:var(--lime)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:var(--panel2);padding:13px;border-radius:14px}.stat label{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
+input,select,textarea{width:100%;background:#101319;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;min-width:0}input[type=file]{padding:10px;font-size:12px}label.field{display:block;color:var(--muted);font-size:12px;margin:10px 0 6px}
+button{border:0;border-radius:12px;padding:12px 15px;font-weight:750;background:var(--lime);color:#11150c;font-size:13px;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#402326;color:#ffb4b4}.full{width:100%}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;justify-content:space-around;background:rgba(17,19,24,.96);border-top:1px solid var(--line);padding:9px 5px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(14px)}
+nav button{background:transparent;color:var(--muted);padding:8px 10px;font-size:11px;display:flex;flex-direction:column;gap:4px;align-items:center}nav button.active{color:var(--lime)}nav b{font-size:18px}
+.exercise{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:#12151b}
+.setrow{display:grid;grid-template-columns:1fr 1fr 38px;gap:7px;margin-top:7px}.setrow input{padding:9px}
+.tag{font-size:10px;letter-spacing:1px;color:var(--lime);background:#293222;padding:5px 8px;border-radius:20px}
+.photo{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;background:#252a33}.photoGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.photoItem{background:var(--panel2);padding:8px;border-radius:14px}.photoItem img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:9px}.photoItem p{font-size:11px;color:var(--muted);margin:7px 2px 2px}
+canvas{width:100%;height:180px;display:block}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}.notice{background:#222b1b;border:1px solid #46552d;color:#d8f3a4;padding:12px;border-radius:12px;font-size:12px;line-height:1.5}
+.empty{text-align:center;padding:25px 10px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="brand">FORGE<span>.</span></div><div class="sub">YOUR WORK. YOUR PROGRESS.</div></header>
+<main>
+<section id="home" class="page active">
+ <h2>Dashboard</h2>
+ <div class="grid">
+  <div class="stat"><label>BODY WEIGHT</label><div class="big" id="dashWeight">—</div><div class="tiny muted">latest entry</div></div>
+  <div class="stat"><label>WORKOUTS LOGGED</label><div class="big" id="dashWorkouts">0</div><div class="tiny muted">all time</div></div>
+  <div class="stat"><label>PHOTO CHECK-INS</label><div class="big" id="dashPhotos">0</div><div class="tiny muted">progress moments</div></div>
+  <div class="stat"><label>LAST SESSION</label><div class="big" style="font-size:18px" id="dashLast">—</div><div class="tiny muted">keep showing up</div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><div class="row between"><h3>Latest body weight</h3><span class="tag">PROGRESS</span></div><canvas id="weightChart" width="600" height="220"></canvas><div class="tiny muted" id="weightHint">Add weigh-ins in the Body tab.</div></div>
+ <div class="notice">Your data stays on this device. Export a backup regularly—especially before changing phones or clearing Safari data.</div>
+</section>
+<section id="workout" class="page">
+ <h2>Workout log</h2>
+ <div class="card">
+  <label class="field">SESSION NAME</label><input id="sessionName" placeholder="e.g. Push day / Upper body">
+  <label class="field">DATE</label><input id="sessionDate" type="date">
+  <div id="exerciseList"></div>
+  <button class="secondary full" onclick="addExercise()">＋ Add exercise</button>
+  <button class="full" style="margin-top:12px" onclick="saveWorkout()">Save workout</button>
+ </div>
+ <h3>Previous sessions</h3><div id="workoutHistory"></div>
+</section>
+<section id="body" class="page">
+ <h2>Body progress</h2>
+ <div class="card">
+  <h3>Log body weight</h3>
+  <div class="row"><input id="weightInput" type="number" step=".1" placeholder="Weight"><select id="weightUnit" style="max-width:95px"><option>kg</option><option>lb</option></select></div>
+  <label class="field">DATE</label><input id="weightDate" type="date">
+  <button class="full" style="margin-top:12px" onclick="saveWeight()">Add weigh-in</button>
+ </div>
+ <div class="card">
+  <h3>Measurements (optional)</h3>
+  <div class="grid"><div><label class="field">CHEST (cm)</label><input id="mChest" type="number" step=".1" placeholder="—"></div><div><label class="field">WAIST (cm)</label><input id="mWaist" type="number" step=".1" placeholder="—"></div><div><label class="field">ARM (cm)</label><input id="mArm" type="number" step=".1" placeholder="—"></div><div><label class="field">THIGH (cm)</label><input id="mThigh" type="number" step=".1" placeholder="—"></div></div>
+  <label class="field">DATE</label><input id="measureDate" type="date">
+  <button class="full" style="margin-top:12px" onclick="saveMeasurements()">Save measurements</button>
+ </div>
+ <h3>Weight history</h3><div id="weightHistory"></div>
+ <h3 style="margin-top:20px">Measurements history</h3><div id="measureHistory"></div>
+</section>
+<section id="photos" class="page">
+ <h2>Progress photos</h2>
+ <div class="notice" style="margin-bottom:14px">Photos are stored privately in this browser on this device. They are not uploaded to a server. Take photos in similar lighting, distance and pose each week.</div>
+ <div class="card">
+  <label class="field">PHOTO DATE</label><input id="photoDate" type="date">
+  <label class="field">ADD PHOTO(S)</label><input id="photoFiles" type="file" accept="image/*" multiple>
+  <label class="field">NOTE (optional)</label><input id="photoNote" placeholder="e.g. Week 4 — relaxed front">
+  <button class="full" style="margin-top:12px" onclick="savePhotos()">Save check-in</button>
+ </div>
+ <div id="photoGallery" class="photoGrid"></div>
+</section>
+<section id="settings" class="page">
+ <h2>Backup & settings</h2>
+ <div class="card">
+  <h3>Protect your progress</h3><p class="tiny muted">Export includes workouts, body stats, measurements and progress photos. Keep the JSON backup somewhere safe.</p>
+  <button class="full" onclick="exportBackup()">Export full backup</button>
+  <label class="field">RESTORE FROM BACKUP</label><input type="file" id="importFile" accept=".json,application/json">
+  <button class="secondary full" style="margin-top:9px" onclick="importBackup()">Import backup</button>
+ </div>
+ <div class="card">
+  <h3>App install</h3><p class="tiny muted">On iPhone: open the hosted app in Safari → Share → Add to Home Screen → Add. On Android: use the browser menu → Install app.</p>
+  <p class="tiny muted">For offline support, open the app once while online. This app works best when hosted over HTTPS.</p>
+ </div>
+ <div class="card">
+  <h3>Danger zone</h3><p class="tiny muted">This permanently clears all FORGE data stored in this browser. Export a backup first.</p><button class="danger full" onclick="clearAll()">Delete all app data</button>
+ </div>
+ <div class="tiny muted" style="text-align:center;margin:22px">FORGE 2.0 · Built for consistency.</div>
+</section>
+</main>
+<nav>
+<button class="active" data-tab="home" onclick="showTab('home',this)"><b>⌂</b>Home</button>
+<button data-tab="workout" onclick="showTab('workout',this)"><b>＋</b>Workout</button>
+<button data-tab="body" onclick="showTab('body',this)"><b>◉</b>Body</button>
+<button data-tab="photos" onclick="showTab('photos',this)"><b>▣</b>Photos</button>
+<button data-tab="settings" onclick="showTab('settings',this)"><b>⚙</b>Backup</button>
+</nav>
+<script>
+const DB_NAME='forge20', DB_VERSION=1;
+let db;
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;['workouts','weights','measurements','photos'].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id',autoIncrement:true})})};req.onsuccess=()=>{db=req.result;resolve(db)};req.onerror=()=>reject(req.error)})}
+function all(store){return new Promise((res,rej)=>{let r=db.transaction(store).objectStore(store).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function put(store,obj){return new Promise((res,rej)=>{let tx=db.transaction(store,'readwrite');let r=tx.objectStore(store).add(obj);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function clearStore(store){return new Promise((res,rej)=>{let r=db.transaction(store,'readwrite').objectStore(store).clear();r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function showTab(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');refresh()}
+function addExercise(name='',sets=[{weight:'',reps:''}]){const wrap=document.createElement('div');wrap.className='exercise';wrap.innerHTML=`<div class="row"><input class="exname" placeholder="Exercise name (e.g. Bench press)" value="${esc(name)}"><button class="danger" onclick="this.closest('.exercise').remove()">×</button></div><div class="sets"></div><button class="secondary tiny" style="margin-top:8px" onclick="addSet(this)">＋ Add set</button>`;const area=wrap.querySelector('.sets');sets.forEach(s=>addSetTo(area,s));$('exerciseList').appendChild(wrap)}
+function addSet(btn){addSetTo(btn.parentElement.querySelector('.sets'),{})}
+function addSetTo(area,s){const row=document.createElement('div');row.className='setrow';row.innerHTML=`<input type="number" step=".5" placeholder="kg" aria-label="Weight" value="${s.weight??''}"><input type="number" placeholder="reps" aria-label="Reps" value="${s.reps??''}"><button class="danger" onclick="this.parentElement.remove()">×</button>`;area.appendChild(row)}
+async function saveWorkout(){const name=$('sessionName').value.trim()||'Workout';const exercises=[...document.querySelectorAll('.exercise')].map(e=>({name:e.querySelector('.exname').value.trim(),sets:[...e.querySelectorAll('.setrow')].map(r=>({weight:r.children[0].value,reps:r.children[1].value})).filter(s=>s.weight!==''||s.reps!=='')})).filter(e=>e.name);if(!exercises.length){alert('Add at least one exercise first.');return}await put('workouts',{name,date:$('sessionDate').value||today(),exercises});$('sessionName').value='';$('exerciseList').innerHTML='';addExercise();alert('Workout saved. Nice work.');refresh()}
+async function saveWeight(){let v=parseFloat($('weightInput').value);if(!(v>0)){alert('Enter a valid body weight.');return}await put('weights',{value:v,unit:$('weightUnit').value,date:$('weightDate').value||today()});$('weightInput').value='';refresh()}
+async function saveMeasurements(){let vals={};[['chest','mChest'],['waist','mWaist'],['arm','mArm'],['thigh','mThigh']].forEach(([k,id])=>{if($(id).value!=='')vals[k]=parseFloat($(id).value)});if(!Object.keys(vals).length){alert('Enter at least one measurement.');return}await put('measurements',{...vals,date:$('measureDate').value||today()});['mChest','mWaist','mArm','mThigh'].forEach(id=>$(id).value='');refresh()}
+async function savePhotos(){const files=[...$('photoFiles').files];if(!files.length){alert('Choose at least one photo.');return}for(const f of files){if(!f.type.startsWith('image/'))continue;const data=await resizeImage(f);await put('photos',{date:$('photoDate').value||today(),note:$('photoNote').value.trim(),name:f.name,data})}$('photoFiles').value='';$('photoNote').value='';alert('Photo check-in saved on this device.');refresh()}
+function resizeImage(file){return new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const max=1400,scale=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',.82))};img.onerror=reject;img.src=url})}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function refresh(){if(!db)return;const [ws,weights,ms,photos]=await Promise.all(['workouts','weights','measurements','photos'].map(all));$('dashWorkouts').textContent=ws.length;$('dashPhotos').textContent=photos.length;ws.sort((a,b)=>b.date.localeCompare(a.date));$('dashLast').textContent=ws[0]?.date||'—';weights.sort((a,b)=>a.date.localeCompare(b.date));const latest=weights.at(-1);$('dashWeight').textContent=latest?`${latest.value} ${latest.unit}`:'—';drawChart(weights);$('weightHint').textContent=weights.length?`${weights.length} weigh-in${weights.length===1?'':'s'} recorded.`:'Add weigh-ins in the Body tab.';
+$('workoutHistory').innerHTML=ws.length?ws.slice().reverse().map(w=>`<div class="card"><div class="row between"><b>${esc(w.name)}</b><span class="tiny muted">${esc(w.date)}</span></div>${w.exercises.map(e=>`<p class="tiny"><b>${esc(e.name)}</b> · ${e.sets.map(s=>`${esc(s.weight||'—')}kg × ${esc(s.reps||'—')}`).join(' / ')}</p>`).join('')}</div>`).join(''):'<div class="empty">No workouts yet. Log your first session above.</div>';
+$('weightHistory').innerHTML=weights.length?weights.slice().reverse().map(w=>`<div class="row between card"><span>${esc(w.date)}</span><b>${w.value} ${esc(w.unit)}</b></div>`).join(''):'<div class="empty">No weigh-ins yet.</div>';
+$('measureHistory').innerHTML=ms.length?ms.sort((a,b)=>b.date.localeCompare(a.date)).map(m=>`<div class="card"><div class="tiny muted">${esc(m.date)}</div><div class="row" style="flex-wrap:wrap;margin-top:8px">${Object.entries(m).filter(([k])=>['chest','waist','arm','thigh'].includes(k)).map(([k,v])=>`<span class="tag">${k}: ${v} cm</span>`).join(' ')}</div></div>`).join(''):'<div class="empty">No measurements yet.</div>';
+$('photoGallery').innerHTML=photos.sort((a,b)=>b.date.localeCompare(a.date)).map(p=>`<div class="photoItem"><img src="${p.data}" alt="Progress photo"><p>${esc(p.date)}${p.note?' · '+esc(p.note):''}</p></div>`).join('')||'<div class="empty" style="grid-column:1/-1">Your weekly check-ins will appear here.</div>'}
+function drawChart(items){const c=$('weightChart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#343a45';ctx.lineWidth=1;for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(25,i*h/4);ctx.lineTo(w-15,i*h/4);ctx.stroke()}if(!items.length)return;let vals=items.map(x=>x.value),min=Math.min(...vals)-1,max=Math.max(...vals)+1;if(max===min)max=min+1;ctx.strokeStyle='#c6f36b';ctx.lineWidth=4;ctx.beginPath();items.forEach((x,i)=>{let px=30+(w-60)*(items.length===1?.5:i/(items.length-1)),py=h-25-(x.value-min)/(max-min)*(h-55);i?ctx.lineTo(px,py):ctx.moveTo(px,py)});ctx.stroke();items.forEach((x,i)=>{let px=30+(w-60)*(items.length===1?.5:i/(items.length-1)),py=h-25-(x.value-min)/(max-min)*(h-55);ctx.fillStyle='#c6f36b';ctx.beginPath();ctx.arc(px,py,6,0,Math.PI*2);ctx.fill()})}
+async function exportBackup(){const data={app:'FORGE 2.0',exportedAt:new Date().toISOString()};for(const s of ['workouts','weights','measurements','photos'])data[s]=await all(s);const blob=new Blob([JSON.stringify(data)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`forge-backup-${today()}.json`;a.click();URL.revokeObjectURL(a.href)}
+async function importBackup(){const f=$('importFile').files[0];if(!f){alert('Choose a FORGE JSON backup first.');return}try{const data=JSON.parse(await f.text());if(!data||!['workouts','weights','measurements','photos'].every(k=>Array.isArray(data[k])))throw Error('Invalid backup');if(!confirm('Import will replace the current data on this device. Continue?'))return;for(const s of ['workouts','weights','measurements','photos']){await clearStore(s);for(const item of data[s]){const copy={...item};delete copy.id;await put(s,copy)}}alert('Backup restored.');refresh()}catch(e){alert('Could not import this file. Make sure it is a FORGE backup.')}}
+async function clearAll(){if(!confirm('Delete ALL FORGE data on this device? This cannot be undone.'))return;for(const s of ['workouts','weights','measurements','photos'])await clearStore(s);refresh()}
+async function init(){await openDB();['sessionDate','weightDate','measureDate','photoDate'].forEach(id=>$(id).value=today());addExercise();await refresh();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+init();
+</script>
+</body></html>
